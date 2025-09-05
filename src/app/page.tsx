@@ -1,5 +1,47 @@
-import { Table } from "@mantine/core";
+"use client";
+
+import { type ColumnDef, createColumnHelper } from "@tanstack/react-table";
+import DataTable from "@/libs/DataTable/DataTable";
+
+type User = {
+  id: string;
+  userName: string;
+  type: string;
+  age: number;
+  sex: string;
+  userType: string;
+};
+
+const users: User[] = [];
+
+for (let i = 0; i < 100; i++) {
+  users.push({
+    id: `id_${i}`,
+    userName: `userName_${i}`,
+    type: `type_${i}`,
+    age: i,
+    sex: `sex_${i}`,
+    userType: `userType_${i}`,
+  });
+}
+
+const { accessor } = createColumnHelper<User>();
+
+const fields = [
+  accessor("id", { header: "ID" }),
+  accessor("userName", { header: "userName" }),
+  accessor("type", { header: "Type" }),
+  accessor("age", { header: "Age" }),
+  accessor("sex", { header: "Sex" }),
+  accessor("userType", { header: "userType" }),
+];
 
 export default function Home() {
-  return <Table></Table>;
+  return (
+    <DataTable<User>
+      columns={fields}
+      data={users}
+      columnResizeMode="onChange"
+    />
+  );
 }

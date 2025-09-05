@@ -25,7 +25,7 @@ const DataTable = <TData extends RowData>(
   });
 
   return (
-    <Table w={table.getTotalSize()} pos="fixed">
+    <Table w={table.getTotalSize()} layout="fixed">
       <Table.Thead>
         {table.getHeaderGroups().map((headerGroup) => (
           <Table.Tr key={headerGroup.id}>

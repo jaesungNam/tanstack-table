@@ -1,7 +1,8 @@
 "use client";
 
-import { type ColumnDef, createColumnHelper } from "@tanstack/react-table";
-import DataTable from "@/libs/DataTable/DataTable";
+import { Box } from "@mantine/core";
+import { createColumnHelper } from "@tanstack/react-table";
+import DataTable from "@/libs/DataTable2/DataTable";
 
 type User = {
   id: string;
@@ -14,7 +15,7 @@ type User = {
 
 const users: User[] = [];
 
-for (let i = 0; i < 100; i++) {
+for (let i = 0; i < 1000; i++) {
   users.push({
     id: `id_${i}`,
     userName: `userName_${i}`,
@@ -38,10 +39,12 @@ const fields = [
 
 export default function Home() {
   return (
-    <DataTable<User>
-      columns={fields}
-      data={users}
-      columnResizeMode="onChange"
-    />
+    <Box style={{ overflow: "auto", height: "100vh" }}>
+      <DataTable<User>
+        columns={fields}
+        data={users}
+        columnResizeMode="onChange"
+      />
+    </Box>
   );
 }

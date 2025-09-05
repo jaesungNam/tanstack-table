@@ -23,7 +23,7 @@ const TableBody = <TData extends RowData>(props: {
 }) => {
   const { table } = props;
   return (
-    <Table.Tbody>
+    <Table.Tbody display="grid">
       {table.getRowModel().rows.map((row) => {
         return (
           <Table.Tr key={row.id}>
@@ -32,7 +32,7 @@ const TableBody = <TData extends RowData>(props: {
                 <Table.Td
                   key={cell.id}
                   style={{
-                    width: cell.column.getSize(),
+                    width: `calc(var(--col-${cell.column.id}-size) * 1px)`,
                   }}
                 >
                   {flexRender(cell.column.columnDef.cell, cell.getContext())}
@@ -73,9 +73,9 @@ const DataTable = <TData extends RowData>(
   return (
     <Table
       w={table.getTotalSize()}
-      layout="fixed"
       style={{
         ...columnSizeVars,
+        display: "grid",
       }}
     >
       <Table.Thead>
@@ -86,7 +86,7 @@ const DataTable = <TData extends RowData>(
                 <Table.Th
                   key={header.id}
                   colSpan={header.colSpan}
-                  w={header.getSize()}
+                  w={`calc(var(--header-${header?.id}-size) * 1px)`}
                   pos="relative"
                 >
                   {flexRender(

@@ -2,7 +2,7 @@
 
 import { Box } from "@mantine/core";
 import { createColumnHelper } from "@tanstack/react-table";
-import DataTable from "@/libs/DataTable2/DataTable";
+import DataTable from "@/libs/DataTable/DataTable";
 
 type User = {
   id: string;

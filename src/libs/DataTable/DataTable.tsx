@@ -4,6 +4,7 @@ import { Box, Table } from "@mantine/core";
 import {
   flexRender,
   getCoreRowModel,
+  type Table as ReactTable,
   type RowData,
   type TableOptions,
   useReactTable,
@@ -14,7 +15,41 @@ export type DataTableProps<TData extends RowData> = Omit<
   "getCoreRowModel"
 >;
 
+import React from "react";
 import classes from "./DataTable.module.css";
+
+const TableBody = <TData extends RowData>(props: {
+  table: ReactTable<TData>;
+}) => {
+  const { table } = props;
+  return (
+    <Table.Tbody>
+      {table.getRowModel().rows.map((row) => {
+        return (
+          <Table.Tr key={row.id}>
+            {row.getVisibleCells().map((cell) => {
+              return (
+                <Table.Td
+                  key={cell.id}
+                  style={{
+                    width: cell.column.getSize(),
+                  }}
+                >
+                  {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                </Table.Td>
+              );
+            })}
+          </Table.Tr>
+        );
+      })}
+    </Table.Tbody>
+  );
+};
+
+const MemoizedTableBody = React.memo(
+  TableBody,
+  (prev, next) => prev.table.options.data === next.table.options.data,
+) as typeof TableBody;
 
 const DataTable = <TData extends RowData>(
   props: DataTableProps<TData>,
@@ -24,8 +59,25 @@ const DataTable = <TData extends RowData>(
     getCoreRowModel: getCoreRowModel(),
   });
 
+  const columnSizeVars = React.useMemo(() => {
+    const headers = table.getFlatHeaders();
+    const colSizes: { [key: string]: number } = {};
+    for (let i = 0; i < headers.length; i++) {
+      const header = headers[i]!;
+      colSizes[`--header-${header.id}-size`] = header.getSize();
+      colSizes[`--col-${header.column.id}-size`] = header.column.getSize();
+    }
+    return colSizes;
+  }, [table.getState().columnSizingInfo, table.getState().columnSizing]);
+
   return (
-    <Table w={table.getTotalSize()} layout="fixed">
+    <Table
+      w={table.getTotalSize()}
+      layout="fixed"
+      style={{
+        ...columnSizeVars,
+      }}
+    >
       <Table.Thead>
         {table.getHeaderGroups().map((headerGroup) => (
           <Table.Tr key={headerGroup.id}>
@@ -56,21 +108,7 @@ const DataTable = <TData extends RowData>(
         ))}
       </Table.Thead>
 
-      <Table.Tbody>
-        {table.getRowModel().rows.map((row) => {
-          return (
-            <Table.Tr key={row.id}>
-              {row.getVisibleCells().map((cell) => {
-                return (
-                  <Table.Td key={cell.id} w={cell.column.getSize()}>
-                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                  </Table.Td>
-                );
-              })}
-            </Table.Tr>
-          );
-        })}
-      </Table.Tbody>
+      <MemoizedTableBody table={table} />
     </Table>
   );
 };

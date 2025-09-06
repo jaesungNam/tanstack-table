@@ -4,7 +4,6 @@ import { Box, Table } from "@mantine/core";
 import {
   flexRender,
   getCoreRowModel,
-  type Table as ReactTable,
   type RowData,
   type TableOptions,
   useReactTable,
@@ -15,45 +14,15 @@ export type DataTableProps<TData extends RowData> = Omit<
   "getCoreRowModel"
 >;
 
-import React from "react";
+import React, { useRef } from "react";
 import classes from "./DataTable.module.css";
-
-const TableBody = <TData extends RowData>(props: {
-  table: ReactTable<TData>;
-}) => {
-  const { table } = props;
-  return (
-    <Table.Tbody display="grid">
-      {table.getRowModel().rows.map((row) => {
-        return (
-          <Table.Tr key={row.id}>
-            {row.getVisibleCells().map((cell) => {
-              return (
-                <Table.Td
-                  key={cell.id}
-                  style={{
-                    width: `calc(var(--col-${cell.column.id}-size) * 1px)`,
-                  }}
-                >
-                  {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                </Table.Td>
-              );
-            })}
-          </Table.Tr>
-        );
-      })}
-    </Table.Tbody>
-  );
-};
-
-const MemoizedTableBody = React.memo(
-  TableBody,
-  (prev, next) => prev.table.options.data === next.table.options.data,
-) as typeof TableBody;
+import TableBody from "./TableBody";
 
 const DataTable = <TData extends RowData>(
   props: DataTableProps<TData>,
 ): React.ReactElement => {
+  const tableContainerRef = useRef<HTMLDivElement>(null);
+
   const table = useReactTable({
     ...props,
     getCoreRowModel: getCoreRowModel(),
@@ -71,45 +40,71 @@ const DataTable = <TData extends RowData>(
   }, [table.getState().columnSizingInfo, table.getState().columnSizing]);
 
   return (
-    <Table
-      w={table.getTotalSize()}
+    <Box
+      ref={tableContainerRef}
       style={{
-        ...columnSizeVars,
-        display: "grid",
+        overflow: "auto", //our scrollable table container
+        position: "relative", //needed for sticky header
+        height: "400px", //should be a fixed height
       }}
     >
-      <Table.Thead>
-        {table.getHeaderGroups().map((headerGroup) => (
-          <Table.Tr key={headerGroup.id}>
-            {headerGroup.headers.map((header) => {
-              return (
-                <Table.Th
-                  key={header.id}
-                  colSpan={header.colSpan}
-                  w={`calc(var(--header-${header?.id}-size) * 1px)`}
-                  pos="relative"
-                >
-                  {flexRender(
-                    header.column.columnDef.header,
-                    header.getContext(),
-                  )}
-                  <Box
-                    {...{
-                      onDoubleClick: () => header.column.resetSize(),
-                      onMouseDown: header.getResizeHandler(),
-                      onTouchStart: header.getResizeHandler(),
-                      className: `${classes["resizer"]} ${header.column.getIsResizing() ? classes["is-resizing"] : ""}`,
+      <Table
+        style={{
+          width: table.getTotalSize(),
+          display: "grid",
+          ...columnSizeVars,
+        }}
+        striped
+      >
+        <Table.Thead
+          style={{
+            display: "grid",
+            position: "sticky",
+            top: 0,
+            zIndex: 1,
+          }}
+        >
+          {table.getHeaderGroups().map((headerGroup) => (
+            <Table.Tr
+              key={headerGroup.id}
+              style={{
+                display: "flex",
+                width: "100%",
+              }}
+            >
+              {headerGroup.headers.map((header) => {
+                return (
+                  <Table.Th
+                    key={header.id}
+                    colSpan={header.colSpan}
+                    style={{
+                      width: `calc(var(--header-${header?.id}-size) * 1px)`,
+                      display: "flex",
+                      position: "relative",
                     }}
-                  />
-                </Table.Th>
-              );
-            })}
-          </Table.Tr>
-        ))}
-      </Table.Thead>
+                  >
+                    {flexRender(
+                      header.column.columnDef.header,
+                      header.getContext(),
+                    )}
+                    <Box
+                      {...{
+                        onDoubleClick: () => header.column.resetSize(),
+                        onMouseDown: header.getResizeHandler(),
+                        onTouchStart: header.getResizeHandler(),
+                        className: `${classes["resizer"]} ${header.column.getIsResizing() ? classes["is-resizing"] : ""}`,
+                      }}
+                    />
+                  </Table.Th>
+                );
+              })}
+            </Table.Tr>
+          ))}
+        </Table.Thead>
 
-      <MemoizedTableBody table={table} />
-    </Table>
+        <TableBody table={table} tableContainerRef={tableContainerRef} />
+      </Table>
+    </Box>
   );
 };
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { Box } from "@mantine/core";
+import { Box, ScrollArea, Textarea } from "@mantine/core";
 import { createColumnHelper } from "@tanstack/react-table";
 import DataTable from "@/libs/DataTable2/DataTable";
 
@@ -40,11 +40,14 @@ const fields = [
 export default function Home() {
   return (
     <Box style={{ overflow: "auto", height: "100vh" }}>
-      <DataTable<User>
+      {/*<DataTable<User>
         columns={fields}
         data={users}
         columnResizeMode="onChange"
-      />
+      />*/}
+      <ScrollArea.Autosize w={1200}>
+        <Box w="100%" bg="red"></Box>
+      </ScrollArea.Autosize>
     </Box>
   );
 }

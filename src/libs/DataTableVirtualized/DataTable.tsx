@@ -14,7 +14,7 @@ export type DataTableProps<TData extends RowData> = Omit<
   "getCoreRowModel"
 >;
 
-import { useMounted } from "@mantine/hooks";
+import { useElementSize, useMergedRef, useMounted } from "@mantine/hooks";
 import React, { useRef } from "react";
 import classes from "./DataTable.module.css";
 import TableBody from "./TableBody";
@@ -43,29 +43,24 @@ const DataTable = <TData extends RowData>(
     return colSizes;
   }, [table.getState().columnSizingInfo, table.getState().columnSizing]);
 
-  const mounted = useMounted();
+  useMounted();
+
   return (
     <ScrollArea.Autosize
       h={400}
       scrollbars="xy"
       viewportRef={tableContainerRef}
-      offsetScrollbars="present"
+      offsetScrollbars
       type="always"
       pos="relative"
       classNames={{
         scrollbar: classes["scrollbar"],
       }}
-      style={
-        {
-          // position: "relative",
-          // overflow: "auto", //our scrollable table container
-          // height: 400,
-        }
-      }
     >
       <Table
         style={{
-          minWidth: "100%",
+          width: "100%",
+          // minWidth: "100%",
           // width: table.getTotalSize(),
           //width: 3000,
           display: "grid",
@@ -126,9 +121,10 @@ const DataTable = <TData extends RowData>(
             </Table.Tr>
           ))}
         </Table.Thead>
-        {mounted && (
+        <TableBody table={table} tableContainerRef={tableContainerRef} />
+        {/*{mounted && (
           <TableBody table={table} tableContainerRef={tableContainerRef} />
-        )}
+        )}*/}
       </Table>
     </ScrollArea.Autosize>
   );

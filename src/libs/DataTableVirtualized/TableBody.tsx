@@ -1,5 +1,4 @@
 import { Table } from "@mantine/core";
-import { useMounted } from "@mantine/hooks";
 import type { Table as ReactTable, Row, RowData } from "@tanstack/react-table";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import TableRow from "@/libs/DataTableVirtualized/TableRow";

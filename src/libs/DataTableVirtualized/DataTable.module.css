@@ -18,3 +18,7 @@
   background: blue;
   opacity: 1;
 }
+
+.scrollbar {
+  z-index: 2;
+}

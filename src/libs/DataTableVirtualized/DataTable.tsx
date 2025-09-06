@@ -1,6 +1,6 @@
 "use client";
 
-import { Box, Table } from "@mantine/core";
+import { Box, ScrollArea, Table } from "@mantine/core";
 import {
   flexRender,
   getCoreRowModel,
@@ -26,6 +26,9 @@ const DataTable = <TData extends RowData>(
 
   const table = useReactTable({
     ...props,
+    defaultColumn: {
+      minSize: 50,
+    },
     getCoreRowModel: getCoreRowModel(),
   });
 
@@ -43,13 +46,21 @@ const DataTable = <TData extends RowData>(
   const mounted = useMounted();
 
   return (
-    <Box
-      ref={tableContainerRef}
-      style={{
-        overflow: "auto", //our scrollable table container
-        position: "relative", //needed for sticky header
-        height: "400px", //should be a fixed height
+    <ScrollArea
+      h={400}
+      scrollbars="xy"
+      viewportRef={tableContainerRef}
+      offsetScrollbars="present"
+      pos="relative"
+      type="always"
+      classNames={{
+        scrollbar: classes["scrollbar"],
       }}
+      style={
+        {
+          // overflow: "auto", //our scrollable table container
+        }
+      }
     >
       <Table
         style={{
@@ -62,6 +73,7 @@ const DataTable = <TData extends RowData>(
       >
         <Table.Thead
           style={{
+            backgroundColor: "white",
             display: "grid",
             position: "sticky",
             top: 0,
@@ -117,7 +129,7 @@ const DataTable = <TData extends RowData>(
           <TableBody table={table} tableContainerRef={tableContainerRef} />
         )}
       </Table>
-    </Box>
+    </ScrollArea>
   );
 };
 

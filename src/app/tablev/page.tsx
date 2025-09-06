@@ -39,7 +39,7 @@ const fields = [
 
 export default function Home() {
   return (
-    <Box style={{ overflow: "auto", height: "100vh" }}>
+    <Box style={{ height: "100vh", width: "100%" }}>
       <DataTable<User>
         columns={fields}
         data={users}

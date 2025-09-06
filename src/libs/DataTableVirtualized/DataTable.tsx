@@ -44,28 +44,30 @@ const DataTable = <TData extends RowData>(
   }, [table.getState().columnSizingInfo, table.getState().columnSizing]);
 
   const mounted = useMounted();
-
   return (
-    <ScrollArea
+    <ScrollArea.Autosize
       h={400}
       scrollbars="xy"
       viewportRef={tableContainerRef}
       offsetScrollbars="present"
-      pos="relative"
       type="always"
+      pos="relative"
       classNames={{
         scrollbar: classes["scrollbar"],
       }}
       style={
         {
+          // position: "relative",
           // overflow: "auto", //our scrollable table container
+          // height: 400,
         }
       }
     >
       <Table
         style={{
           minWidth: "100%",
-          width: table.getTotalSize(),
+          // width: table.getTotalSize(),
+          //width: 3000,
           display: "grid",
           ...columnSizeVars,
         }}
@@ -124,12 +126,11 @@ const DataTable = <TData extends RowData>(
             </Table.Tr>
           ))}
         </Table.Thead>
-
         {mounted && (
           <TableBody table={table} tableContainerRef={tableContainerRef} />
         )}
       </Table>
-    </ScrollArea>
+    </ScrollArea.Autosize>
   );
 };
 

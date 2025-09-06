@@ -1,4 +1,4 @@
-import { Table } from "@mantine/core";
+import { Box, Table } from "@mantine/core";
 import { flexRender, type Row, type RowData } from "@tanstack/react-table";
 import type { VirtualItem, Virtualizer } from "@tanstack/react-virtual";
 
@@ -31,7 +31,14 @@ const TableRow = <TData extends RowData>(props: TableRowProps<TData>) => {
               width: `calc(var(--col-${cell.column.id}-size) * 1px)`,
             }}
           >
-            {flexRender(cell.column.columnDef.cell, cell.getContext())}
+            <Box
+              style={{
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+              }}
+            >
+              {flexRender(cell.column.columnDef.cell, cell.getContext())}
+            </Box>
           </Table.Td>
         );
       })}

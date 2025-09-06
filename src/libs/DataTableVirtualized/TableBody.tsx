@@ -1,4 +1,5 @@
 import { Table } from "@mantine/core";
+import { useMounted } from "@mantine/hooks";
 import type { Table as ReactTable, Row, RowData } from "@tanstack/react-table";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import TableRow from "@/libs/DataTableVirtualized/TableRow";
@@ -11,7 +12,6 @@ export type TableBodyProps<TData extends RowData> = {
 const TableBody = <TData extends RowData>(props: TableBodyProps<TData>) => {
   const { table, tableContainerRef } = props;
   const { rows } = table.getRowModel();
-
   // Important: Keep the row virtualizer in the lowest component possible to avoid unnecessary re-renders.
   const rowVirtualizer = useVirtualizer<HTMLDivElement, HTMLTableRowElement>({
     count: rows.length,

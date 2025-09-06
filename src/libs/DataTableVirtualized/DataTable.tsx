@@ -14,6 +14,7 @@ export type DataTableProps<TData extends RowData> = Omit<
   "getCoreRowModel"
 >;
 
+import { useMounted } from "@mantine/hooks";
 import React, { useRef } from "react";
 import classes from "./DataTable.module.css";
 import TableBody from "./TableBody";
@@ -39,6 +40,8 @@ const DataTable = <TData extends RowData>(
     return colSizes;
   }, [table.getState().columnSizingInfo, table.getState().columnSizing]);
 
+  const mounted = useMounted();
+
   return (
     <Box
       ref={tableContainerRef}
@@ -50,6 +53,7 @@ const DataTable = <TData extends RowData>(
     >
       <Table
         style={{
+          minWidth: "100%",
           width: table.getTotalSize(),
           display: "grid",
           ...columnSizeVars,
@@ -83,10 +87,17 @@ const DataTable = <TData extends RowData>(
                       position: "relative",
                     }}
                   >
-                    {flexRender(
-                      header.column.columnDef.header,
-                      header.getContext(),
-                    )}
+                    <Box
+                      style={{
+                        overflow: "hidden",
+                        textOverflow: "ellipsis",
+                      }}
+                    >
+                      {flexRender(
+                        header.column.columnDef.header,
+                        header.getContext(),
+                      )}
+                    </Box>
                     <Box
                       {...{
                         onDoubleClick: () => header.column.resetSize(),
@@ -102,7 +113,9 @@ const DataTable = <TData extends RowData>(
           ))}
         </Table.Thead>
 
-        <TableBody table={table} tableContainerRef={tableContainerRef} />
+        {mounted && (
+          <TableBody table={table} tableContainerRef={tableContainerRef} />
+        )}
       </Table>
     </Box>
   );

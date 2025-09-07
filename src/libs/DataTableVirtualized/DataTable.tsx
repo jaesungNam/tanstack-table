@@ -19,6 +19,12 @@ import React, { useRef } from "react";
 import classes from "./DataTable.module.css";
 import TableBody from "./TableBody";
 
+declare module "@tanstack/react-table" {
+  interface ColumnMeta<TData extends RowData, TValue> {
+    foo: string;
+  }
+}
+
 const DataTable = <TData extends RowData>(
   props: DataTableProps<TData>,
 ): React.ReactElement => {
@@ -43,6 +49,7 @@ const DataTable = <TData extends RowData>(
     return colSizes;
   }, [table.getState().columnSizingInfo, table.getState().columnSizing]);
 
+  /* tableContainerRef 가 최초 null 로 넘어감 강제로 리렌더링 시킴, 디른빙밥으로 해야힘 ㅎ*/
   useMounted();
 
   return (

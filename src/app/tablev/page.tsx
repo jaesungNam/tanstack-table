@@ -30,14 +30,21 @@ const { accessor } = createColumnHelper<User>();
 
 const fields = [
   accessor("id", { header: "ID" }),
-  accessor("userName", { header: "userName" }),
-  accessor("type", { header: "Type" }),
+  accessor("userName", {
+    header: "userName",
+    meta: { fillWidth: true },
+  }),
+  accessor("type", {
+    header: "Type",
+    meta: { fillWidth: true },
+  }),
   accessor("age", { header: "Age" }),
   accessor("sex", { header: "Sex" }),
   accessor("userType", { header: "userType" }),
 ];
 
 export default function Home() {
+  console.log(fields);
   return (
     <Box style={{ height: "100vh", width: "100%" }}>
       <DataTable<User>

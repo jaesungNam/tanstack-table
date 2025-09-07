@@ -48,7 +48,6 @@ const DataTable = <TData extends RowData>(
   return (
     <ScrollArea.Autosize
       h={400}
-      w={700}
       scrollbars="xy"
       viewportRef={tableContainerRef}
       offsetScrollbars="present"

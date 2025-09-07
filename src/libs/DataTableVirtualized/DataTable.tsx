@@ -15,13 +15,13 @@ export type DataTableProps<TData extends RowData> = Omit<
 >;
 
 import { useElementSize, useMergedRef, useMounted } from "@mantine/hooks";
-import React, { useRef } from "react";
+import React, { useEffect, useRef } from "react";
 import classes from "./DataTable.module.css";
 import TableBody from "./TableBody";
 
 declare module "@tanstack/react-table" {
   interface ColumnMeta<TData extends RowData, TValue> {
-    foo: string;
+    fillWidth?: boolean;
   }
 }
 
@@ -29,6 +29,9 @@ const DataTable = <TData extends RowData>(
   props: DataTableProps<TData>,
 ): React.ReactElement => {
   const tableContainerRef = useRef<HTMLDivElement>(null);
+  const tableRef = useRef<HTMLTableElement>(null);
+  const [fillWidthColumnsInitialized, setFillWidthColumnsInitialized] =
+    React.useState(false);
 
   const table = useReactTable({
     ...props,
@@ -43,6 +46,7 @@ const DataTable = <TData extends RowData>(
     const colSizes: { [key: string]: number } = {};
     for (let i = 0; i < headers.length; i++) {
       const header = headers[i]!;
+
       colSizes[`--header-${header.id}-size`] = header.getSize();
       colSizes[`--col-${header.column.id}-size`] = header.column.getSize();
     }
@@ -50,7 +54,35 @@ const DataTable = <TData extends RowData>(
   }, [table.getState().columnSizingInfo, table.getState().columnSizing]);
 
   /* tableContainerRef 가 최초 null 로 넘어감 강제로 리렌더링 시킴, 디른빙밥으로 해야힘 ㅎ*/
-  useMounted();
+
+  useEffect(() => {
+    /*if (fillWidthColumnsInitialized) {
+      return;
+    }
+
+    const tableWidth = tableRef.current?.clientWidth;
+
+    if (!tableWidth) return;
+
+    const fillWidthColumns = tableRef?.current?.querySelectorAll(
+      "[data-fill-width=true]",
+    );
+
+    fillWidthColumns?.forEach((el) => {
+      const headerId = el.getAttribute("data-header-id");
+      const width = el.getBoundingClientRect().width;
+      if (headerId) {
+        table.setColumnSizing((prev) => {
+          console.log(width);
+          return {
+            ...prev,
+            [headerId]: Math.floor(width),
+          };
+        });
+      }
+    });
+    setFillWidthColumnsInitialized(true);*/
+  }, [fillWidthColumnsInitialized]);
 
   return (
     <ScrollArea.Autosize
@@ -65,6 +97,7 @@ const DataTable = <TData extends RowData>(
       }}
     >
       <Table
+        ref={tableRef}
         style={{
           width: "100%",
           // minWidth: "100%",
@@ -93,14 +126,21 @@ const DataTable = <TData extends RowData>(
               }}
             >
               {headerGroup.headers.map((header) => {
+                const fillWidth = !!header.column.columnDef.meta?.fillWidth;
+                console.log(header.column.columnDef);
                 return (
                   <Table.Th
                     key={header.id}
                     colSpan={header.colSpan}
+                    data-fill-width={header.column.columnDef.meta?.fillWidth}
+                    data-header-id={header.id}
                     style={{
                       width: `calc(var(--header-${header?.id}-size) * 1px)`,
                       display: "flex",
                       position: "relative",
+                      ...(header.column.columnDef.size === undefined && {
+                        flex: 1,
+                      }),
                     }}
                   >
                     <Box
